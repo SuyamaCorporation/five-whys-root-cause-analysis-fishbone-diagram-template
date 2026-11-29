@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 Whys & Fishbone Diagram</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  @media print { .no-print { display: none !important; } body { background: white; } }
+  #fishboneCanvas { cursor: grab; }
+  .fish-bone-text { font-size: 11px; fill: #374151; }
+  .fish-bone-label { font-size: 13px; font-weight: 700; }
+</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div class="max-w-5xl mx-auto px-4 py-6">
+  <h1 class="text-3xl font-bold text-gray-900 mb-1">5 Whys & Fishbone Diagram</h1>
+  <p class="text-gray-500 text-sm mb-6">Root cause analysis tools — two modes</p>
+
+  <!-- Tabs -->
+  <div class="flex gap-2 mb-6 border-b border-gray-200 no-print">
+    <button id="tab5whys" class="pb-3 px-4 font-semibold text-indigo-600 border-b-2 border-indigo-600 text-sm">5 Whys</button>
+    <button id="tabFishbone" class="pb-3 px-4 font-medium text-gray-500 hover:text-gray-700 text-sm">Fishbone (Ishikawa)</button>
+  </div>
+
+  <!-- 5 WHYS PANEL -->
+  <div id="panel5whys">
+    <div class="bg-white rounded-xl shadow p-6 mb-4">
+      <label class="block text-sm font-semibold text-gray-700 mb-2">Problem Statement</label>
+      <input id="problemStatement" type="text" class="w-full border rounded-lg px-4 py-3 text-base font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-300" placeholder="Describe the problem..." aria-label="Problem statement">
+    </div>
+
+    <div id="whysContainer" class="space-y-3 mb-4"></div>
+
+    <div class="flex gap-3 no-print">
+      <button id="addBranchBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium" aria-label="Add branch to last why">+ Branch</button>
+      <button id="exportWhysBtn" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg text-sm font-medium" aria-label="Export 5 whys as text">Export Text</button>
+      <button id="clearWhysBtn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium" aria-label="Clear all">Clear</button>
+      <button id="printBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium no-print" aria-label="Print">Print</button>
+    </div>
+  </div>
+
+  <!-- FISHBONE PANEL -->
+  <div id="panelFishbone" class="hidden">
+    <div class="bg-white rounded-xl shadow p-4 mb-4">
+      <label class="block text-sm font-semibold text-gray-700 mb-2">Problem / Effect (Fish Head)</label>
+      <input id="fishProblem" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="Enter the problem..." aria-label="Fishbone problem statement" value="Quality Defect">
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+      <div id="bone-Machine" class="bone-panel bg-blue-50 rounded-xl p-3 border border-blue-200">
+        <h3 class="text-sm font-bold text-blue-800 mb-2">Machine</h3>
+        <div class="bone-causes space-y-1" data-bone="Machine"></div>
+        <div class="flex gap-1 mt-2"><input class="bone-input border rounded px-2 py-1 text-xs flex-1" placeholder="Add cause..." data-bone="Machine" aria-label="Add cause to Machine"><button class="bone-add bg-blue-600 text-white px-2 py-1 rounded text-xs" data-bone="Machine" aria-label="Add">+</button></div>
+      </div>
+      <div id="bone-Method" class="bone-panel bg-green-50 rounded-xl p-3 border border-green-200">
+        <h3 class="text-sm font-bold text-green-800 mb-2">Method</h3>
+        <div class="bone-causes space-y-1" data-bone="Method"></div>
+        <div class="flex gap-1 mt-2"><input class="bone-input border rounded px-2 py-1 text-xs flex-1" placeholder="Add cause..." data-bone="Method" aria-label="Add cause to Method"><button class="bone-add bg-green-600 text-white px-2 py-1 rounded text-xs" data-bone="Method" aria-label="Add">+</button></div>
+      </div>
+      <div id="bone-Material" class="bone-panel bg-yellow-50 rounded-xl p-3 border border-yellow-200">
+        <h3 class="text-sm font-bold text-yellow-800 mb-2">Material</h3>
+        <div class="bone-causes space-y-1" data-bone="Material"></div>
+        <div class="flex gap-1 mt-2"><input class="bone-input border rounded px-2 py-1 text-xs flex-1" placeholder="Add cause..." data-bone="Material" aria-label="Add cause to Material"><button class="bone-add bg-yellow-600 text-white px-2 py-1 rounded text-xs" data-bone="Material" aria-label="Add">+</button></div>
+      </div>
+      <div id="bone-Man" class="bone-panel bg-purple-50 rounded-xl p-3 border border-purple-200">
+        <h3 class="text-sm font-bold text-purple-800 mb-2">Man</h3>
+        <div class="bone-causes space-y-1" data-bone="Man"></div>
+        <div class="flex gap-1 mt-2"><input class="bone-input border rounded px-2 py-1 text-xs flex-1" placeholder="Add cause..." data-bone="Man" aria-label="Add cause to Man"><button class="bone-add bg-purple-600 text-white px-2 py-1 rounded text-xs" data-bone="Man" aria-label="Add">+</button></div>
+      </div>
+      <div id="bone-Measurement" class="bone-panel bg-orange-50 rounded-xl p-3 border border-orange-200">
+        <h3 class="text-sm font-bold text-orange-800 mb-2">Measurement</h3>
+        <div class="bone-causes space-y-1" data-bone="Measurement"></div>
+        <div class="flex gap-1 mt-2"><input class="bone-input border rounded px-2 py-1 text-xs flex-1" placeholder="Add cause..." data-bone="Measurement" aria-label="Add cause to Measurement"><button class="bone-add bg-orange-600 text-white px-2 py-1 rounded text-xs" data-bone="Measurement" aria-label="Add">+</button></div>
+      </div>
+      <div id="bone-Environment" class="bone-panel bg-teal-50 rounded-xl p-3 border border-teal-200">
+        <h3 class="text-sm font-bold text-teal-800 mb-2">Environment</h3>
+        <div class="bone-causes space-y-1" data-bone="Environment"></div>
+        <div class="flex gap-1 mt-2"><input class="bone-input border rounded px-2 py-1 text-xs flex-1" placeholder="Add cause..." data-bone="Environment" aria-label="Add cause to Environment"><button class="bone-add bg-teal-600 text-white px-2 py-1 rounded text-xs" data-bone="Environment" aria-label="Add">+</button></div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mb-4 no-print">
+      <button id="renderSvgBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium" aria-label="Render SVG diagram">Render Diagram</button>
+      <button id="exportPngBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium" aria-label="Export as PNG">Export PNG</button>
+      <button id="clearFishBtn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium" aria-label="Clear fishbone">Clear</button>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-2 overflow-x-auto">
+      <canvas id="fishboneCanvas" width="900" height="400" aria-label="Fishbone diagram"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- 5 WHYS ----
+let whysState = JSON.parse(localStorage.getItem('5whys') || 'null') || {
+  problem: '',
+  nodes: [{ id: 1, level: 1, text: '', parentId: null, isRoot: true }],
+  nextId: 2
+};
+
+function saveWhys() { localStorage.setItem('5whys', JSON.stringify(whysState)); }
+
+function renderWhys() {
+  document.getElementById('problemStatement').value = whysState.problem || '';
+  const container = document.getElementById('whysContainer');
+  // Find root node and do a tree render
+  const nodesById = {};
+  whysState.nodes.forEach(n => nodesById[n.id] = n);
+
+  function renderNode(node, depth) {
+    const indent = depth * 24;
+    return `<div class="relative" style="margin-left:${indent}px">
+      <div class="flex items-start gap-2 bg-white rounded-xl shadow-sm p-3 border ${node.isRoot?'border-blue-300':depth%2===1?'border-green-200':'border-indigo-200'}">
+        <div class="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white ${node.isRoot?'bg-blue-600':depth%2===1?'bg-green-500':'bg-indigo-500'}">
+          ${node.isRoot?'P':depth}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-1">${node.isRoot?'Problem':'Why #'+node.level}</div>
+          <input class="why-input w-full border-b border-gray-200 focus:outline-none focus:border-indigo-400 text-sm py-1 bg-transparent"
+            value="${escapeHtml(node.text)}" placeholder="${node.isRoot?'Problem description':'Why does this happen?'}"
+            data-id="${node.id}" aria-label="Why level ${node.level}">
+        </div>
+        <div class="flex gap-1">
+          ${!node.isRoot && node.level < 5 ? `<button class="add-child-btn bg-green-100 hover:bg-green-200 text-green-700 px-2 py-1 rounded text-xs" data-pid="${node.id}" aria-label="Add child why">+Why</button>` : ''}
+          ${node.level === 5 ? `<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-semibold">Root Cause</span>` : ''}
+          ${!node.isRoot ? `<button class="del-node-btn bg-red-100 hover:bg-red-200 text-red-500 px-2 py-1 rounded text-xs" data-id="${node.id}" aria-label="Delete">✕</button>` : ''}
+        </div>
+      </div>
+      <div class="mt-2">
+        ${whysState.nodes.filter(n=>n.parentId===node.id).map(child=>renderNode(child, depth+1)).join('')}
+      </div>
+    </div>`;
+  }
+
+  const roots = whysState.nodes.filter(n => n.isRoot);
+  container.innerHTML = roots.map(r => renderNode(r, 0)).join('');
+
+  container.querySelectorAll('.why-input').forEach(inp => {
+    inp.addEventListener('change', e => {
+      const node = whysState.nodes.find(n=>n.id===+e.target.dataset.id);
+      if (node) node.text = e.target.value;
+      saveWhys();
+    });
+  });
+  container.querySelectorAll('.add-child-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const parentId = +btn.dataset.pid;
+      const parent = whysState.nodes.find(n=>n.id===parentId);
+      whysState.nodes.push({ id: whysState.nextId++, level: parent.level+1, text:'', parentId, isRoot: false });
+      saveWhys(); renderWhys();
+    });
+  });
+  container.querySelectorAll('.del-node-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = +btn.dataset.id;
+      // Remove node and all descendants
+      function collectIds(nid) { const kids=whysState.nodes.filter(n=>n.parentId===nid); return [nid,...kids.flatMap(k=>collectIds(k.id))]; }
+      const toRemove = new Set(collectIds(id));
+      whysState.nodes = whysState.nodes.filter(n=>!toRemove.has(n.id));
+      saveWhys(); renderWhys();
+    });
+  });
+}
+
+document.getElementById('problemStatement').addEventListener('change', e => { whysState.problem=e.target.value; saveWhys(); });
+document.getElementById('addBranchBtn').addEventListener('click', () => {
+  const lastLeaf = whysState.nodes.filter(n=>!n.isRoot).slice(-1)[0] || whysState.nodes[0];
+  if (lastLeaf && lastLeaf.level < 5) {
+    whysState.nodes.push({ id: whysState.nextId++, level: lastLeaf.level+1, text:'', parentId: lastLeaf.id, isRoot: false });
+    saveWhys(); renderWhys();
+  } else {
+    whysState.nodes.push({ id: whysState.nextId++, level: 1, text:'', parentId: null, isRoot: false });
+    saveWhys(); renderWhys();
+  }
+});
+document.getElementById('clearWhysBtn').addEventListener('click', () => {
+  if (confirm('Clear all?')) { whysState = { problem:'', nodes:[{id:1,level:1,text:'',parentId:null,isRoot:true}], nextId:2 }; saveWhys(); renderWhys(); }
+});
+document.getElementById('exportWhysBtn').addEventListener('click', () => {
+  let text = `Problem: ${whysState.problem}\n\n`;
+  function printNode(node, depth) {
+    text += '  '.repeat(depth) + (node.isRoot?'P':'Why '+node.level) + ': ' + (node.text||'(empty)') + '\n';
+    whysState.nodes.filter(n=>n.parentId===node.id).forEach(c=>printNode(c,depth+1));
+  }
+  whysState.nodes.filter(n=>n.isRoot).forEach(r=>printNode(r,0));
+  const blob=new Blob([text],{type:'text/plain'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='5-whys.txt'; a.click(); URL.revokeObjectURL(url);
+});
+
+// ---- FISHBONE ----
+let fishboneState = JSON.parse(localStorage.getItem('fishbone') || 'null') || {
+  problem: 'Quality Defect',
+  bones: { Machine:[], Method:[], Material:[], Man:[], Measurement:[], Environment:[] }
+};
+function saveFishbone() { localStorage.setItem('fishbone', JSON.stringify(fishboneState)); }
+
+function renderFishboneUI() {
+  document.getElementById('fishProblem').value = fishboneState.problem;
+  Object.keys(fishboneState.bones).forEach(bone => {
+    const container = document.querySelector(`.bone-causes[data-bone="${bone}"]`);
+    if (!container) return;
+    container.innerHTML = fishboneState.bones[bone].map((cause, i) => `
+      <div class="flex items-center gap-1 bg-white rounded px-2 py-1 text-xs shadow-sm">
+        <span class="flex-1 truncate">${escapeHtml(cause)}</span>
+        <button class="del-cause text-red-400 hover:text-red-600" data-bone="${escapeHtml(bone)}" data-idx="${i}" aria-label="Remove cause">×</button>
+      </div>`).join('');
+    container.querySelectorAll('.del-cause').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fishboneState.bones[btn.dataset.bone].splice(+btn.dataset.idx, 1);
+        saveFishbone(); renderFishboneUI(); renderFishboneDiagram();
+      });
+    });
+  });
+}
+
+document.querySelectorAll('.bone-add').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const bone = btn.dataset.bone;
+    const inp = document.querySelector(`.bone-input[data-bone="${bone}"]`);
+    const val = inp.value.trim();
+    if (val) { fishboneState.bones[bone].push(val); inp.value=''; saveFishbone(); renderFishboneUI(); renderFishboneDiagram(); }
+  });
+});
+document.querySelectorAll('.bone-input').forEach(inp => {
+  inp.addEventListener('keydown', e => { if (e.key==='Enter') document.querySelector(`.bone-add[data-bone="${inp.dataset.bone}"]`).click(); });
+});
+document.getElementById('fishProblem').addEventListener('change', e => { fishboneState.problem=e.target.value; saveFishbone(); renderFishboneDiagram(); });
+
+function renderFishboneDiagram() {
+  const canvas = document.getElementById('fishboneCanvas');
+  const ctx = canvas.getContext('2d');
+  const W=900, H=400;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#f9fafb'; ctx.fillRect(0,0,W,H);
+
+  // Spine
+  const spineY=H/2, spineX1=50, spineX2=W-120;
+  ctx.strokeStyle='#374151'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(spineX1,spineY); ctx.lineTo(spineX2,spineY); ctx.stroke();
+
+  // Fish head
+  ctx.fillStyle='#1e40af'; ctx.beginPath();
+  ctx.moveTo(spineX2,spineY-30); ctx.lineTo(W-30,spineY); ctx.lineTo(spineX2,spineY+30); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='white'; ctx.font='bold 11px Inter,sans-serif'; ctx.textAlign='center';
+  const prob = fishboneState.problem.length>18 ? fishboneState.problem.slice(0,16)+'…' : fishboneState.problem;
+  ctx.fillText(prob, W-80, spineY+4);
+
+  // 6 bones
+  const bones = ['Machine','Method','Material','Man','Measurement','Environment'];
+  const boneColors = ['#2563eb','#16a34a','#ca8a04','#7c3aed','#ea580c','#0891b2'];
+  const boneXs = [170,350,530,230,410,590];
+  const boneTop = [true,true,true,false,false,false];
+
+  bones.forEach((bone, i) => {
+    const x = boneXs[i], isTop = boneTop[i];
+    const y1=spineY, y2=isTop ? 60 : H-60;
+    ctx.strokeStyle=boneColors[i]; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x,y1); ctx.lineTo(x,y2); ctx.stroke();
+    ctx.fillStyle=boneColors[i]; ctx.font='bold 12px Inter,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(bone, x, isTop?50:H-45);
+
+    const causes = fishboneState.bones[bone] || [];
+    causes.slice(0,5).forEach((cause, ci) => {
+      const cx = x + (ci%2===0?-15:15);
+      const cy = isTop ? y2 + 15 + ci*22 : y2 - 15 - ci*22;
+      ctx.strokeStyle=boneColors[i]+'88'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(x, isTop?y2+8:y2-8); ctx.lineTo(cx,cy); ctx.stroke();
+      ctx.fillStyle='#374151'; ctx.font='10px Inter,sans-serif';
+      const short = cause.length>14?cause.slice(0,12)+'…':cause;
+      ctx.fillText(short, cx, isTop?cy+4:cy-4);
+    });
+  });
+}
+
+document.getElementById('renderSvgBtn').addEventListener('click', renderFishboneDiagram);
+document.getElementById('clearFishBtn').addEventListener('click', () => {
+  if (confirm('Clear fishbone?')) {
+    fishboneState.bones = { Machine:[], Method:[], Material:[], Man:[], Measurement:[], Environment:[] };
+    saveFishbone(); renderFishboneUI(); renderFishboneDiagram();
+  }
+});
+document.getElementById('exportPngBtn').addEventListener('click', () => {
+  renderFishboneDiagram();
+  const canvas=document.getElementById('fishboneCanvas');
+  const a=document.createElement('a'); a.download='fishbone.png'; a.href=canvas.toDataURL(); a.click();
+});
+
+// Tabs
+document.getElementById('tab5whys').addEventListener('click', () => {
+  document.getElementById('panel5whys').classList.remove('hidden');
+  document.getElementById('panelFishbone').classList.add('hidden');
+  document.getElementById('tab5whys').className='pb-3 px-4 font-semibold text-indigo-600 border-b-2 border-indigo-600 text-sm';
+  document.getElementById('tabFishbone').className='pb-3 px-4 font-medium text-gray-500 hover:text-gray-700 text-sm';
+});
+document.getElementById('tabFishbone').addEventListener('click', () => {
+  document.getElementById('panel5whys').classList.add('hidden');
+  document.getElementById('panelFishbone').classList.remove('hidden');
+  document.getElementById('tab5whys').className='pb-3 px-4 font-medium text-gray-500 hover:text-gray-700 text-sm';
+  document.getElementById('tabFishbone').className='pb-3 px-4 font-semibold text-indigo-600 border-b-2 border-indigo-600 text-sm';
+  renderFishboneUI(); renderFishboneDiagram();
+});
+
+renderWhys();
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>
